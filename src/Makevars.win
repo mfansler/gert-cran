@@ -1,22 +1,10 @@
-RWINLIB = ../.deps/libgit2
-TARGET = lib$(subst gcc,,$(COMPILED_BY))$(R_ARCH)
-
-PKG_CPPFLAGS = -I$(RWINLIB)/include \
+PKG_CPPFLAGS = \
+	-Iwin64 \
+	-I$(LIBRARY_PREFIX_CYG)/include \
 	-DR_NO_REMAP -DSTRICT_R_HEADERS
 
 PKG_LIBS = \
-	-L$(RWINLIB)/$(TARGET) \
-	-L$(RWINLIB)/lib \
-	-lgit2 -lssh2 -lssl -lcrypto -lz -liconv \
+	-Lwin64 \
+	-L$(LIBRARY_PREFIX_CYG)/lib \
+	-lgit2 -lz -liconv \
 	-lwinhttp -lws2_32 -lcrypt32 -lole32 -lrpcrt4 -lsecur32
-
-all: $(SHLIB) cleanup
-
-# Needed for parallel make
-$(OBJECTS): | $(RWINLIB)
-
-$(RWINLIB):
-	@"${R_HOME}/bin${R_ARCH_BIN}/Rscript.exe" "../tools/winlibs.R"
-
-cleanup: $(SHLIB)
-	@rm -Rf $(RWINLIB)
